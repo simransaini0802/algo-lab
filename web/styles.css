@@ -1,0 +1,36 @@
+:root {
+    --peach: #FFDAB9;
+    --pink: #FFB6C1;
+    --pista: #93C572;
+    --dark-pink: #DB7093;
+}
+
+body {
+    background: linear-gradient(to right, var(--peach), var(--pink));
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.card {
+    background: white;
+    border-radius: 15px;
+    padding: 25px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+}
+
+.btn-primary {
+    background-color: var(--pista);
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+.btn-primary:hover {
+    background-color: #76a855;
+}
+
+.text-accent {
+    color: var(--dark-pink);
+    font-weight: bold;
+}

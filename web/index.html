@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AlgoLab Multi-Tiered System</title>
+    <style>
+        :root {
+            --bg-start: #08112c;
+            --bg-end: #102147;
+            --card-bg: rgba(255, 255, 255, 0.98);
+            --primary: #5b8dfd;
+            --primary-dark: #3b64d9;
+            --accent: #f9b24e;
+            --text: #111827;
+            --muted: #6b7280;
+            --surface: #f8fbff;
+            --border: rgba(59, 100, 217, 0.18);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Inter', 'Segoe UI', sans-serif;
+            background: radial-gradient(circle at top, rgba(91, 141, 253, 0.14), transparent 25%),
+                        linear-gradient(180deg, var(--bg-start), var(--bg-end));
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 24px;
+        }
+
+        .page {
+            width: 100%;
+            max-width: 980px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 28px;
+            padding: 32px 0;
+        }
+
+        .app-shell {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 24px;
+            align-items: stretch;
+            width: 100%;
+        }
+
+        .auth-card, .dashboard-card {
+            background: var(--surface);
+            border-radius: 24px;
+            box-shadow: 0 22px 48px rgba(3, 18, 52, 0.16);
+            border: 1px solid var(--border);
+            padding: 28px;
+            width: 100%;
+            max-width: 100%;
+        }
+
+        .auth-card h1,
+        .dashboard-card h1 {
+            margin: 0 0 18px;
+            font-size: 1.85rem;
+            letter-spacing: -0.04em;
+            color: #111827;
+        }
+
+        .subtitle {
+            color: #4f5f7f;
+            font-weight: 500;
+            line-height: 1.75;
+            margin-bottom: 22px;
+        }
+
+        .form-field {
+            width: 100%;
+            padding: 14px 16px;
+            margin-bottom: 16px;
+            border: 1px solid #d1d5db;
+            border-radius: 14px;
+            font-size: 0.95rem;
+        }
+
+        .btn {
+            width: 100%;
+            display: inline-flex;
+            justify-content: center;
+            gap: 10px;
+            align-items: center;
+            padding: 14px 18px;
+            border: none;
+            border-radius: 14px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+        }
+
+        .btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 18px 40px rgba(59, 100, 217, 0.26);
+            filter: brightness(1.05);
+        }
+
+        .btn.small-button {
+            background: linear-gradient(135deg, #7a9bff, #5e7cfb);
+        }
+
+        .link {
+            display: inline-block;
+            margin-top: 16px;
+            color: var(--accent);
+            cursor: pointer;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 18px;
+        }
+
+        .module-card {
+            background: #ffffff;
+            border-radius: 18px;
+            padding: 20px;
+            min-height: 150px;
+            border: 1px solid rgba(15, 23, 42, 0.08);
+        }
+
+        .module-card h3 {
+            margin-top: 0;
+            font-size: 1.05rem;
+            color: #111827;
+        }
+
+        .module-card p {
+            margin: 12px 0 0;
+            color: var(--muted);
+            line-height: 1.7;
+            font-size: 0.95rem;
+        }
+
+        .code-box {
+            background: #f8fafc;
+            border: 1px solid #e5e7eb;
+            border-radius: 14px;
+            padding: 14px 16px;
+            margin-top: 12px;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;
+            color: #111827;
+            font-size: 0.95rem;
+            line-height: 1.6;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+
+        .control-row {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 16px;
+        }
+
+        .control-row .small-button {
+            flex: 1;
+            min-width: 140px;
+            background: #1d4ed8;
+            border-radius: 14px;
+        }
+
+        .control-row .small-button:hover {
+            background: #1e40af;
+        }
+
+        .status-pill {
+            display: inline-flex;
+            padding: 8px 12px;
+            border-radius: 999px;
+            font-size: 0.85rem;
+            font-weight: 700;
+        }
+
+        .status-active {
+            background: rgba(31, 138, 112, 0.12);
+            color: #166534;
+        }
+
+        .status-safe {
+            background: rgba(14, 165, 233, 0.12);
+            color: #0ea5e9;
+        }
+
+        .status-alert {
+            background: rgba(249, 115, 22, 0.12);
+            color: #c2410c;
+        }
+
+        .footer {
+            margin-top: 14px;
+            color: var(--muted);
+            font-size: 0.85rem;
+        }
+
+        @media (max-width: 900px) {
+            body {
+                align-items: flex-start;
+                padding: 16px;
+            }
+
+            .page {
+                max-width: 100%;
+            }
+
+            .app-shell {
+                grid-template-columns: 1fr;
+            }
+
+            .auth-card,
+            .dashboard-card {
+                padding: 22px;
+            }
+
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .control-row {
+                flex-direction: column;
+            }
+
+            .btn.small-button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="page">
+    <div style="text-align:center; width:100%; max-width:560px; color:white;">
+        <h1 style="margin:10px 0 6px; font-size:2.4rem; line-height:1.1;">AlgoLab Dashboard</h1>
+        <p style="margin:0; font-size:1rem; color: rgba(255,255,255,0.72);">A modern project showcase built with C/C++, DSA modules, and an interactive web dashboard.</p>
+    </div>
+    <div class="app-shell">
+        <div class="auth-card" id="authBox">
+            <h1 id="title">AlgoLab Login</h1>
+            <p class="subtitle" id="authSubtitle">Secure access to the AlgoLab multi-tiered demo. Use the login below to explore the integrated C/C++, DSA, and transaction dashboard.</p>
+            <input class="form-field" type="text" id="username" placeholder="Choose a username">
+            <input class="form-field" type="password" id="password" placeholder="Choose a password">
+            <button type="button" class="btn" id="authButton" onclick="handleAuth()">Login</button>
+            <a class="link" id="toggleLink" onclick="toggleMode()">Don't have an account? Register</a>
+            <div id="loginMessage" class="code-box" style="margin-top: 18px; display: none;"></div>
+        </div>
+
+        <div class="dashboard-card" id="dashboard" style="display:none;">
+            <h1>Dashboard</h1>
+            <p class="subtitle">Welcome to your AlgoLab control center. Explore account actions, cache state, transaction conversion, and fraud detection.</p>
+
+            <div class="dashboard-grid">
+                <div class="module-card">
+                    <h3>Account Operations</h3>
+                    <p>Manage two bank accounts built from the C++ account model. Try deposits and withdrawals to update balances immediately.</p>
+                    <div class="code-box" id="accountList"></div>
+                    <select class="form-field" id="accountSelect"></select>
+                    <input class="form-field" type="number" id="amountInput" placeholder="Amount (Rs)">
+                    <div class="control-row">
+                        <button type="button" class="btn small-button" onclick="depositAmount()">Deposit</button>
+                        <button type="button" class="btn small-button" onclick="withdrawAmount()">Withdraw</button>
+                    </div>
+                    <div class="code-box" id="accountMessage" style="display:none;"></div>
+                </div>
+
+                <div class="module-card">
+                    <h3>C/C++ Transaction Engine</h3>
+                    <p>Convert between infix, prefix, and postfix forms. Use the dropdown to choose the conversion direction.</p>
+                    <input class="form-field" type="text" id="expressionInput" value="10+5*2">
+                    <select class="form-field" id="conversionType">
+                        <option value="infix-postfix">Infix → Postfix</option>
+                        <option value="infix-prefix">Infix → Prefix</option>
+                        <option value="prefix-infix">Prefix → Infix</option>
+                        <option value="prefix-postfix">Prefix → Postfix</option>
+                        <option value="postfix-infix">Postfix → Infix</option>
+                        <option value="postfix-prefix">Postfix → Prefix</option>
+                    </select>
+                    <button type="button" class="btn small-button" onclick="convertExpression()">Convert</button>
+                    <div class="code-box" id="conversionOutput">Enter an expression and convert it.</div>
+                </div>
+
+                <div class="module-card">
+                    <h3>DSA LRU Cache</h3>
+                    <p>Simulate a cache session. Enter any ID below to add it. Oldest item is removed when full (Capacity: 2).</p>
+                    
+                    <input class="form-field" type="text" id="customCacheEntry" placeholder="Enter ID (e.g. ID3)">
+                    <button type="button" class="btn small-button" style="margin-bottom: 10px;" onclick="addCustomToCache()">Add to Cache</button>
+                    
+                    <div class="code-box" id="cacheList"></div>
+                    <div class="control-row">
+                        <button type="button" class="btn small-button" onclick="touchCache('ID1')">Touch ID1</button>
+                        <button type="button" class="btn small-button" onclick="touchCache('User_02')">Touch User_02</button>
+                    </div>
+                    <div class="status-pill status-active" id="cacheStatus">Active</div>
+                </div>
+
+                <div class="module-card">
+                    <h3>Graph Fraud Monitor</h3>
+                    <p>Check transaction paths between nodes using graph traversal logic. This helps visualize fraud path detection.</p>
+                    <div class="control-row">
+                        <select class="form-field" id="startNode"></select>
+                        <select class="form-field" id="endNode"></select>
+                    </div>
+                    <button type="button" class="btn small-button" onclick="evaluateGraph()">Evaluate Path</button>
+                    <div class="code-box" id="graphOutput">Choose nodes to test a path.</div>
+                    <div class="status-pill status-safe" id="graphStatus">Unknown</div>
+                </div>
+
+                <div class="module-card">
+                    <h3>Session Summary</h3>
+                    <p>Active account details for the current user session.</p>
+                    <div id="sessionSummary" class="code-box">User: <strong>admin</strong><br>Session: <strong>active</strong><br>Role: <strong>Administrator</strong></div>
+                    <button type="button" class="btn" onclick="logout()">Logout</button>
+                </div>
+
+                <div class="module-card">
+                    <h3>Transaction History</h3>
+                    <p>Recent actions appear here as you interact with the dashboard.</p>
+                    <div class="code-box" id="historyLog">No history yet.</div>
+                    <button type="button" class="btn small-button" onclick="clearHistory()">Clear History</button>
+                </div>
+            </div>
+
+            <div class="footer">Powered by AlgoLab MCA project components: OOP, DSA, C/C++, and frontend integration.</div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Original state variables
+    const accounts = [
+        { id: 1, name: 'Simran', type: 'Savings Account', balance: 5000, minBalance: 1000 },
+        { id: 2, name: 'MCA Dept', type: 'Checking Account', balance: 2000, minBalance: -500 }
+    ];
+
+    const users = [
+        { username: 'admin', password: '1234', name: 'Administrator' }
+    ];
+    let currentUser = null;
+    const cacheState = { entries: ['ID1', 'User_02'], capacity: 2, active: true };
+    const graphNodes = [0, 1, 2, 3, 4];
+    const graphEdges = [[0, 1], [1, 2]];
+    const history = [];
+    let isRegisterMode = false;
+
+    // --- NEW FUNCTION: Handlers for Input-based Cache Entry ---
+    function addCustomToCache() {
+        const input = document.getElementById('customCacheEntry');
+        const value = input.value.trim();
+        if (value) {
+            touchCache(value);
+            input.value = ''; // Clear box after adding
+            recordHistory(`Added custom entry: ${value}`);
+        }
+    }
+
+    // (Baki saare handlers jaise handleAuth, initializeDashboard bilkul same hain)
+    function handleAuth() {
+        const user = document.getElementById('username').value.trim();
+        const pass = document.getElementById('password').value.trim();
+        const message = document.getElementById('loginMessage');
+        if (!user || !pass) { message.style.display = 'block'; message.innerText = 'Please enter both username and password.'; return; }
+        if (isRegisterMode) { return registerUser(user, pass, message); }
+        const foundUser = users.find(u => u.username === user && u.password === pass);
+        if (foundUser) {
+            currentUser = foundUser;
+            message.style.display = 'none';
+            document.getElementById('authBox').style.display = 'none';
+            document.getElementById('dashboard').style.display = 'block';
+            initializeDashboard();
+            recordHistory(`${currentUser.username} logged in successfully.`);
+            alert(`Welcome ${currentUser.name}!\nSession cached via DSA LRU Cache.`);
+        } else {
+            message.style.display = 'block';
+            message.innerText = 'Login failed. Check your credentials or register first.';
+            recordHistory(`Failed login attempt for ${user}.`);
+        }
+    }
+
+    function registerUser(username, password, message) {
+        if (users.some(u => u.username === username)) { message.style.display = 'block'; message.innerText = 'That username is already taken. Choose another one.'; return; }
+        const newUser = { username, password, name: username };
+        users.push(newUser);
+        currentUser = newUser;
+        document.getElementById('authBox').style.display = 'none';
+        document.getElementById('dashboard').style.display = 'block';
+        initializeDashboard();
+        recordHistory(`Registered new user ${username}.`);
+        alert(`Registration complete. Welcome ${username}!\nSession cached via DSA LRU Cache.`);
+    }
+
+    function initializeDashboard() {
+        populateAccountSelect(); populateGraphNodes(); updateAccountList(); updateCacheDisplay(); updateUserSummary();
+        document.getElementById('cacheStatus').innerText = cacheState.active ? 'Active' : 'Inactive';
+        document.getElementById('graphStatus').innerText = 'Ready';
+        document.getElementById('conversionOutput').innerText = 'Example: 10+5*2 → 10 5 2 * +';
+    }
+
+    function updateUserSummary() {
+        const summary = document.getElementById('sessionSummary');
+        if (summary) { summary.innerHTML = `User: <strong>${currentUser.username}</strong><br>Session: <strong>active</strong><br>Role: <strong>${currentUser.name}</strong>`; }
+    }
+
+    function populateAccountSelect() {
+        const select = document.getElementById('accountSelect');
+        select.innerHTML = '';
+        accounts.forEach((account, index) => {
+            const option = document.createElement('option');
+            option.value = index;
+            option.textContent = `${account.name} (${account.type})`;
+            select.appendChild(option);
+        });
+    }
+
+    function populateGraphNodes() {
+        const start = document.getElementById('startNode');
+        const end = document.getElementById('endNode');
+        start.innerHTML = ''; end.innerHTML = '';
+        graphNodes.forEach(node => {
+            const opt1 = document.createElement('option'); opt1.value = node; opt1.textContent = node; start.appendChild(opt1);
+            const opt2 = document.createElement('option'); opt2.value = node; opt2.textContent = node; end.appendChild(opt2);
+        });
+    }
+
+    function updateAccountList() {
+        const accountList = document.getElementById('accountList');
+        accountList.innerHTML = accounts.map(account => `Account: <strong>${account.name}</strong> (${account.type})\nBalance: Rs ${account.balance.toFixed(2)}`).join('\n----------------------\n');
+    }
+
+    function depositAmount() {
+        const account = accounts[document.getElementById('accountSelect').value];
+        const amount = parseFloat(document.getElementById('amountInput').value);
+        if (isNaN(amount) || amount <= 0) { showAccountMessage('Enter a valid deposit amount.'); return; }
+        account.balance += amount; updateAccountList(); recordHistory(`Deposited Rs ${amount.toFixed(2)} to ${account.name}.`); showAccountMessage(`Deposited Rs ${amount.toFixed(2)} to ${account.name}.`);
+    }
+
+    function withdrawAmount() {
+        const account = accounts[document.getElementById('accountSelect').value];
+        const amount = parseFloat(document.getElementById('amountInput').value);
+        if (isNaN(amount) || amount <= 0) { showAccountMessage('Enter a valid withdrawal amount.'); return; }
+        const newBalance = account.balance - amount;
+        if (newBalance < account.minBalance) { showAccountMessage(`Withdrawal denied. Minimum balance for ${account.type} is Rs ${account.minBalance}.`, true); recordHistory(`Failed withdrawal from ${account.name}: would breach min balance.`); return; }
+        account.balance = newBalance; updateAccountList(); recordHistory(`Withdrew Rs ${amount.toFixed(2)} from ${account.name}.`); showAccountMessage(`Withdrew Rs ${amount.toFixed(2)} from ${account.name}.`);
+    }
+
+    function showAccountMessage(text, isError = false) {
+        const message = document.getElementById('accountMessage');
+        message.style.display = 'block'; message.style.borderColor = isError ? '#f87171' : '#d1d5db'; message.innerText = text;
+    }
+
+    function convertExpression() {
+        const expression = document.getElementById('expressionInput').value.trim();
+        const conversionType = document.getElementById('conversionType').value;
+        if (!expression) { document.getElementById('conversionOutput').innerText = 'Enter a valid expression first.'; return; }
+        let output = ''; let label = '';
+        switch (conversionType) {
+            case 'infix-postfix': output = infixToPostfix(expression); label = 'Postfix'; break;
+            case 'infix-prefix': output = infixToPrefix(expression); label = 'Prefix'; break;
+            case 'prefix-infix': output = prefixToInfix(expression); label = 'Infix'; break;
+            case 'prefix-postfix': output = prefixToPostfix(expression); label = 'Postfix'; break;
+            case 'postfix-infix': output = postfixToInfix(expression); label = 'Infix'; break;
+            case 'postfix-prefix': output = postfixToPrefix(expression); label = 'Prefix'; break;
+        }
+        document.getElementById('conversionOutput').innerHTML = `Input: <strong>${expression}</strong><br>${label}: <strong>${output}</strong>`;
+        recordHistory(`Converted expression '${expression}' using ${conversionType.replace('-', ' → ')}.`);
+    }
+
+    function updateCacheDisplay() {
+        document.getElementById('cacheList').innerText = `LRU Order:\n${cacheState.entries.join(' → ')}`;
+    }
+
+    // Core LRU Logic (Touch/Evict)
+    function touchCache(key) {
+        const index = cacheState.entries.indexOf(key);
+        if (index !== -1) {
+            cacheState.entries.splice(index, 1);
+            cacheState.entries.unshift(key);
+        } else {
+            cacheState.entries.unshift(key);
+            if (cacheState.entries.length > cacheState.capacity) {
+                const evicted = cacheState.entries.pop();
+                recordHistory(`LRU Eviction: Removed ${evicted} from cache.`);
+            }
+        }
+        updateCacheDisplay();
+        document.getElementById('cacheStatus').innerText = 'Updated';
+        recordHistory(`Touched cache key ${key}.`);
+    }
+
+    function evaluateGraph() {
+        const start = parseInt(document.getElementById('startNode').value, 10);
+        const end = parseInt(document.getElementById('endNode').value, 10);
+        const result = hasPath(start, end);
+        document.getElementById('graphOutput').innerText = `Path request: ${start} → ${end}`;
+        const status = document.getElementById('graphStatus');
+        status.innerText = result ? 'Detected' : 'Safe';
+        status.className = 'status-pill ' + (result ? 'status-alert' : 'status-safe');
+        recordHistory(`Graph path checked: ${start} → ${end} → ${result ? 'Detected' : 'Safe'}.`);
+    }
+
+    function hasPath(start, end) {
+        const visited = new Set();
+        const adj = new Map();
+        graphEdges.forEach(([u, v]) => { if (!adj.has(u)) adj.set(u, []); adj.get(u).push(v); });
+        function dfs(node) {
+            if (node === end) return true;
+            if (visited.has(node)) return false;
+            visited.add(node);
+            const neighbors = adj.get(node) || [];
+            return neighbors.some(next => dfs(next));
+        }
+        return dfs(start);
+    }
+
+    function logout() {
+        document.getElementById('authBox').style.display = 'block'; document.getElementById('dashboard').style.display = 'none';
+        document.getElementById('username').value = ''; document.getElementById('password').value = '';
+        document.getElementById('title').innerText = 'AlgoLab Login';
+        document.getElementById('authButton').innerText = 'Login';
+        document.getElementById('toggleLink').innerText = "Don't have an account? Register";
+        document.getElementById('loginMessage').style.display = 'none';
+        isRegisterMode = false; currentUser = null; recordHistory('Logged out.');
+    }
+
+    function recordHistory(entry) {
+        history.unshift(`${new Date().toLocaleTimeString()}: ${entry}`);
+        if (history.length > 8) history.pop();
+        updateHistoryLog();
+    }
+
+    function updateHistoryLog() {
+        const log = document.getElementById('historyLog');
+        log.innerHTML = history.length ? history.map(item => item).join('\n\n') : 'No history yet.';
+    }
+
+    function clearHistory() { history.length = 0; updateHistoryLog(); }
+
+    function toggleMode() {
+        isRegisterMode = !isRegisterMode;
+        document.getElementById('title').innerText = isRegisterMode ? 'AlgoLab Registration' : 'AlgoLab Login';
+        document.getElementById('authButton').innerText = isRegisterMode ? 'Register' : 'Login';
+        document.getElementById('toggleLink').innerText = isRegisterMode ? 'Already have an account? Login' : "Don't have an account? Register";
+        document.getElementById('username').placeholder = isRegisterMode ? 'Create a username' : 'Enter your username';
+        document.getElementById('password').placeholder = isRegisterMode ? 'Create a password' : 'Enter your password';
+    }
+
+    // Tokenizer and Conversion helpers (Same as before)
+    function tokenizeExpression(input) {
+        const tokens = []; let number = '';
+        const flushNumber = () => { if (number) { tokens.push(number); number = ''; } };
+        for (const char of input.trim()) {
+            if (char === ' ' || char === '\t' || char === '\n') { flushNumber(); continue; }
+            if (/[0-9.]/.test(char)) { number += char; } 
+            else { flushNumber(); if (char === '(' || char === ')' || ['+', '-', '*', '/', '^'].includes(char)) { tokens.push(char); } }
+        }
+        flushNumber(); return tokens;
+    }
+    function isOperator(token) { return ['+', '-', '*', '/', '^'].includes(token); }
+    function precedence(op) { if (op === '+' || op === '-') return 1; if (op === '*' || op === '/') return 2; if (op === '^') return 3; return 0; }
+    function infixToPostfix(exp) {
+        const tokens = tokenizeExpression(exp); const output = []; const ops = [];
+        for (const token of tokens) {
+            if (!isOperator(token) && token !== '(' && token !== ')') { output.push(token); } 
+            else if (token === '(') { ops.push(token); } 
+            else if (token === ')') { while (ops.length && ops[ops.length - 1] !== '(') { output.push(ops.pop()); } ops.pop(); } 
+            else { while (ops.length && isOperator(ops[ops.length - 1]) && ((precedence(ops[ops.length - 1]) > precedence(token)) || (precedence(ops[ops.length - 1]) === precedence(token) && token !== '^'))) { output.push(ops.pop()); } ops.push(token); }
+        }
+        while (ops.length) { output.push(ops.pop()); } return output.join(' ');
+    }
+    function infixToPrefix(exp) { const tokens = tokenizeExpression(exp).reverse().map(tok => tok === '(' ? ')' : (tok === ')' ? '(' : tok)); const reversed = infixToPostfix(tokens.join(' ')).split(' ').reverse(); return reversed.join(' '); }
+    function postfixToInfix(exp) { const tokens = tokenizeExpression(exp); const stack = []; for (const token of tokens) { if (isOperator(token)) { const b = stack.pop() || ''; const a = stack.pop() || ''; stack.push(`(${a} ${token} ${b})`); } else { stack.push(token); } } return stack.pop() || ''; }
+    function postfixToPrefix(exp) { const tokens = tokenizeExpression(exp); const stack = []; for (const token of tokens) { if (isOperator(token)) { const b = stack.pop() || ''; const a = stack.pop() || ''; stack.push(`${token} ${a} ${b}`); } else { stack.push(token); } } return stack.pop() || ''; }
+    function prefixToInfix(exp) { const tokens = tokenizeExpression(exp).reverse(); const stack = []; for (const token of tokens) { if (isOperator(token)) { const a = stack.pop() || ''; const b = stack.pop() || ''; stack.push(`(${a} ${token} ${b})`); } else { stack.push(token); } } return stack.pop() || ''; }
+    function prefixToPostfix(exp) { const tokens = tokenizeExpression(exp).reverse(); const stack = []; for (const token of tokens) { if (isOperator(token)) { const a = stack.pop() || ''; const b = stack.pop() || ''; stack.push(`${a} ${b} ${token}`); } else { stack.push(token); } } return stack.pop() || ''; }
+</script>
+</body>
+</html>
